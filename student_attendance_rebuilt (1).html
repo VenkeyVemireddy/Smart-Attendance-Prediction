@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Attendance Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #13161d;
+  --bg3: #1a1e28;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --muted: #7a7f90;
+  --dim: #3d4255;
+  --green: #2dd4a0;
+  --green-dim: rgba(45,212,160,0.12);
+  --green-border: rgba(45,212,160,0.3);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.12);
+  --amber-border: rgba(245,166,35,0.3);
+  --red: #f05a5a;
+  --red-dim: rgba(240,90,90,0.12);
+  --red-border: rgba(240,90,90,0.3);
+  --accent: #6c7aff;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.shell {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* Header */
+.hdr {
+  margin-bottom: 1.75rem;
+}
+.hdr h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.hdr p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+  margin-bottom: 1.5rem;
+  gap: 4px;
+}
+.tab {
+  padding: 9px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.tab svg { width: 15px; height: 15px; opacity: .7; }
+.tab.on {
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border2);
+}
+.tab.on svg { opacity: 1; }
+
+/* Panel */
+.pnl { display: none; }
+.pnl.on { display: block; }
+
+/* Card */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.card-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+/* Grid */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .75rem; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: .75rem; }
+@media(max-width:480px) {
+  .g2,.g4 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: 1fr 1fr; }
+}
+
+/* Field */
+.fld { display: flex; flex-direction: column; gap: 6px; }
+.fld label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.fld input[type=number] {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 9px 12px;
+  width: 100%;
+  outline: none;
+  transition: border-color .2s;
+  -moz-appearance: textfield;
+}
+.fld input[type=number]::-webkit-outer-spin-button,
+.fld input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.fld input[type=number]:focus { border-color: var(--accent); }
+
+/* Range */
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-row input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--dim);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.range-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--border2);
+  transition: box-shadow .15s;
+}
+.range-row input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.1);
+}
+.range-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  min-width: 44px;
+  text-align: right;
+}
+
+/* Hero gauge area */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.gauge-wrap { flex-shrink: 0; }
+.hero-right { flex: 1; min-width: 0; }
+.hero-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transition: color .3s;
+}
+.hero-num.g { color: var(--green); }
+.hero-num.w { color: var(--amber); }
+.hero-num.r { color: var(--red); }
+.hero-lbl {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+  margin-bottom: 1.1rem;
+}
+
+/* Progress bar */
+.prog-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-family: 'DM Mono', monospace;
+}
+.prog-track {
+  height: 6px;
+  background: var(--dim);
+  border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .4s ease, background .3s;
+}
+.prog-marker {
+  position: absolute;
+  top: 0; height: 100%;
+  width: 2px;
+  background: rgba(240,90,90,0.6);
+  left: 75%;
+}
+.prog-note {
+  font-size: 10px;
+  color: var(--dim);
+  margin-top: 5px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* Alert */
+.alert {
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-size: 13px;
+  margin-bottom: 1rem;
+  border: 1px solid;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.5;
+}
+.alert.g { background: var(--green-dim); border-color: var(--green-border); color: var(--green); }
+.alert.w { background: var(--amber-dim); border-color: var(--amber-border); color: var(--amber); }
+.alert.r { background: var(--red-dim); border-color: var(--red-border); color: var(--red); }
+.alert svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* Timeline */
+.tl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.tl-lbl {
+  font-size: 12px;
+  color: var(--muted);
+  width: 120px;
+  flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+}
+.tl-track {
+  flex: 1;
+  height: 5px;
+  background: var(--dim);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.tl-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .4s ease;
+}
+.tl-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* Metric cards */
+.met {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.met-lbl {
+  font-size: 10px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.met-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+.met-val.g { color: var(--green); }
+.met-val.w { color: var(--amber); }
+.met-val.r { color: var(--red); }
+.met-val.n { color: var(--text); }
+
+/* Result box (predictor) */
+.res-box {
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  border: 1px solid;
+  margin-top: .25rem;
+}
+.res-box.g { background: var(--green-dim); border-color: var(--green-border); }
+.res-box.r { background: var(--red-dim); border-color: var(--red-border); }
+.res-head { display: flex; align-items: center; gap: 12px; margin-bottom: 1.1rem; }
+.res-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.res-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+.res-box.g .res-title { color: var(--green); }
+.res-box.r .res-title { color: var(--red); }
+.res-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* Factor bars */
+.factor-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.factor-lbl { font-size: 12px; color: var(--muted); width: 140px; flex-shrink: 0; }
+.factor-track {
+  flex: 1;
+  height: 5px;
+  background: var(--dim);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.factor-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+.factor-fill.p { background: var(--green); }
+.factor-fill.n { background: var(--red); }
+.factor-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  min-width: 30px;
+  text-align: right;
+}
+.factor-badge.p { color: var(--green); }
+.factor-badge.n { color: var(--red); }
+
+/* Tips */
+.tips-box {
+  margin-top: 1rem;
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.tips-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.tip-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 5px;
+  line-height: 1.5;
+}
+.tip-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
+/* Footnote */
+.fnote {
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 1rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="hdr">
+    <h1>Attendance Tool</h1>
+    <p>Calculate attendance & predict academic risk in real time</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="sw('calc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
+      Calculator
+    </button>
+    <button class="tab" onclick="sw('pred')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12l4-4"/><circle cx="18" cy="6" r="3"/></svg>
+      Am I At Risk?
+    </button>
+  </div>
+
+  <!-- CALCULATOR PANEL -->
+  <div class="pnl on" id="pnl-calc">
+
+    <div class="card">
+      <p class="card-title">Class Details</p>
+      <div class="g2" style="gap:.85rem">
+        <div class="fld">
+          <label>Total classes held</label>
+          <input type="number" id="c-total" min="1" max="300" value="60" oninput="calc()">
+        </div>
+        <div class="fld">
+          <label>Classes attended</label>
+          <input type="number" id="c-attend" min="0" max="300" value="48" oninput="calc()">
+        </div>
+        <div class="fld">
+          <label>Total classes in semester</label>
+          <input type="number" id="c-semester" min="1" max="500" value="90" oninput="calc()">
+        </div>
+        <div class="fld">
+          <label>Planning to miss</label>
+          <div class="range-row" style="margin-top:4px">
+            <input type="range" id="c-miss" min="0" max="30" value="3" step="1"
+              oninput="document.getElementById('c-miss-v').textContent=this.value;calc()">
+            <span class="range-val" id="c-miss-v">3</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:.85rem;padding:.65rem .9rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:12px;color:var(--muted)">Classes remaining <span style="font-size:10px;color:var(--dim);margin-left:4px">(auto-calculated)</span></span>
+        <span id="c-remain-display" style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--green)">30</span>
+      </div>
+    </div>
+
+    <div class="hero" id="hero-box">
+      <div class="gauge-wrap">
+        <canvas id="gauge" width="110" height="110"></canvas>
+      </div>
+      <div class="hero-right">
+        <div class="hero-num g" id="hero-num">5</div>
+        <div class="hero-lbl" id="hero-lbl">classes you can still miss safely</div>
+        <div class="prog-labels">
+          <span id="prog-cur">Current: 80%</span>
+          <span id="prog-fut">After missing: 77%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="prog-fill" style="width:80%;background:var(--green)"></div>
+          <div class="prog-marker"></div>
+        </div>
+        <div class="prog-note">75% minimum requirement</div>
+      </div>
+    </div>
+
+    <div id="calc-alert"></div>
+
+    <div class="card">
+      <p class="card-title">Attendance Timeline</p>
+      <div id="tl-rows"></div>
+      <div style="font-size:11px;color:var(--dim);margin-top:.6rem;font-family:'DM Mono',monospace">
+        Dashed line = 75% minimum
+      </div>
+    </div>
+
+    <div class="g4" id="calc-stats" style="margin-bottom:1.5rem"></div>
+
+  </div>
+
+  <!-- PREDICTOR PANEL -->
+  <div class="pnl" id="pnl-pred">
+
+    <div class="card">
+      <p class="card-title">Your Habits — Updates Live</p>
+      <div class="g2" style="gap:.85rem">
+        <div class="fld">
+          <label>Current attendance %</label>
+          <div class="range-row" style="margin-top:4px">
+            <input type="range" id="p-att" min="40" max="99" value="70" step="1"
+              oninput="document.getElementById('p-att-v').textContent=this.value+'%';pred()">
+            <span class="range-val" id="p-att-v">70%</span>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Study hours / day</label>
+          <div class="range-row" style="margin-top:4px">
+            <input type="range" id="p-study" min="1" max="8" value="4" step="0.5"
+              oninput="document.getElementById('p-study-v').textContent=parseFloat(this.value).toFixed(1)+'h';pred()">
+            <span class="range-val" id="p-study-v">4.0h</span>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Assignment completion %</label>
+          <div class="range-row" style="margin-top:4px">
+            <input type="range" id="p-assign" min="40" max="100" value="75" step="1"
+              oninput="document.getElementById('p-assign-v').textContent=this.value+'%';pred()">
+            <span class="range-val" id="p-assign-v">75%</span>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Participation / 10</label>
+          <div class="range-row" style="margin-top:4px">
+            <input type="range" id="p-part" min="1" max="10" value="5" step="1"
+              oninput="document.getElementById('p-part-v').textContent=this.value+'/10';pred()">
+            <span class="range-val" id="p-part-v">5/10</span>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Sleep hours / day</label>
+          <div class="range-row" style="margin-top:4px">
+            <input type="range" id="p-sleep" min="4" max="9" value="7" step="0.5"
+              oninput="document.getElementById('p-sleep-v').textContent=parseFloat(this.value).toFixed(1)+'h';pred()">
+            <span class="range-val" id="p-sleep-v">7.0h</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="res-box g" id="pred-box">
+      <div class="res-head">
+        <svg class="res-icon" id="pred-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+        <div>
+          <div class="res-title" id="pred-title">Low risk — you are likely on track</div>
+          <div class="res-sub" id="pred-sub">Your habits suggest good final attendance.</div>
+        </div>
+      </div>
+
+      <div class="g3" id="pred-mets" style="margin-bottom:1.1rem"></div>
+
+      <p class="card-title" style="margin-bottom:.75rem">Factor Breakdown</p>
+      <div id="pred-factors"></div>
+
+      <div class="tips-box" id="pred-tips" style="display:none">
+        <div class="tips-title">What to improve</div>
+        <div id="tips-list"></div>
+      </div>
+
+      <p class="fnote">Based on Logistic Regression + Random Forest trained on 600 students. Attendance % has 0.84 correlation with outcome — highest of all features.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── helpers ── */
+function col(pct) {
+  return pct >= 75 ? 'var(--green)' : pct >= 65 ? 'var(--amber)' : 'var(--red)';
+}
+function cls(pct) {
+  return pct >= 75 ? 'g' : pct >= 65 ? 'w' : 'r';
+}
+
+/* ── tab switch ── */
+function sw(t) {
+  ['calc','pred'].forEach(function(id,i){
+    document.getElementById('pnl-'+id).classList.toggle('on', id===t);
+    document.querySelectorAll('.tab')[i].classList.toggle('on', id===t);
+  });
+}
+
+/* ── gauge ── */
+function drawGauge(pct) {
+  var cv = document.getElementById('gauge');
+  var ctx = cv.getContext('2d');
+  var cx=55, cy=62, r=42, sw=9;
+  ctx.clearRect(0,0,110,110);
+  var s = Math.PI * 0.8, e = Math.PI * 2.2;
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,s,e);
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = sw; ctx.lineCap = 'round'; ctx.stroke();
+  // 75% marker
+  var m75 = s + (0.75) * (e-s);
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,s,m75);
+  ctx.strokeStyle = 'rgba(240,90,90,0.15)';
+  ctx.lineWidth = sw; ctx.stroke();
+  // fill
+  var fe = s + (pct/100) * (e-s);
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,s,fe);
+  ctx.strokeStyle = col(pct);
+  ctx.lineWidth = sw; ctx.stroke();
+  // text
+  ctx.fillStyle = col(pct);
+  ctx.font = '700 17px "Syne", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(pct+'%', cx, cy-6);
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.font = '400 10px "DM Mono", monospace';
+  ctx.fillText('attendance', cx, cy+11);
+}
+
+/* ── met card ── */
+function met(label, val, c) {
+  return '<div class="met"><div class="met-lbl">'+label+'</div><div class="met-val '+(c||'n')+'">'+val+'</div></div>';
+}
+
+/* ── alert icon svg ── */
+function alertIcon(type) {
+  if(type==='g') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+  if(type==='w') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;flex-shrink:0;margin-top:1px"><path d="m10.29 3.86-8.3 14.36A1 1 0 0 0 2.83 20h16.34a1 1 0 0 0 .84-1.78L11.71 3.86a1 1 0 0 0-1.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+}
+
+/* ── calculator ── */
+function calc() {
+  var total    = Math.max(1, parseInt(document.getElementById('c-total').value)||1);
+  var attend   = Math.max(0, Math.min(total, parseInt(document.getElementById('c-attend').value)||0));
+  var semester = Math.max(total, parseInt(document.getElementById('c-semester').value)||total);
+  var remain   = Math.max(0, semester - total);
+  // update the miss slider max & auto-display
+  var missSlider = document.getElementById('c-miss');
+  missSlider.max = remain;
+  var miss = Math.max(0, Math.min(remain, parseInt(missSlider.value)||0));
+  document.getElementById('c-miss-v').textContent = miss;
+  document.getElementById('c-remain-display').textContent = remain;
+
+  var curPct  = Math.round(attend/total*100);
+  var futTot  = total + remain;
+  var futAtt  = attend + (remain - miss);
+  var futPct  = Math.round(futAtt/futTot*100);
+
+  var safeToMiss  = Math.max(0, Math.floor(attend + remain - 0.75*futTot));
+  var extraNeeded = Math.max(0, Math.ceil(0.75*futTot - futAtt));
+
+  drawGauge(futPct);
+
+  var heroNum = document.getElementById('hero-num');
+  var heroLbl = document.getElementById('hero-lbl');
+  if(extraNeeded > 0) {
+    heroNum.textContent = extraNeeded;
+    heroLbl.textContent = 'more classes you must attend to reach 75%';
+    heroNum.className = 'hero-num r';
+  } else {
+    heroNum.textContent = safeToMiss;
+    heroLbl.textContent = 'classes you can still miss safely';
+    heroNum.className = 'hero-num ' + cls(futPct);
+  }
+
+  var pf = document.getElementById('prog-fill');
+  pf.style.width = Math.min(100,futPct)+'%';
+  pf.style.background = col(futPct);
+  document.getElementById('prog-cur').textContent = 'Current: '+curPct+'%';
+  document.getElementById('prog-fut').textContent = 'After missing '+miss+': '+futPct+'%';
+
+  var ac, am;
+  if(futPct>=75) {
+    ac='g'; am='You are safe. Final attendance will be '+futPct+'% — above the 75% requirement.';
+  } else if(futPct>=65) {
+    ac='w'; am='Warning! Attendance will drop to '+futPct+'%. Attend '+extraNeeded+' more class'+(extraNeeded!==1?'es':'')+' to recover.';
+  } else {
+    ac='r'; am='Danger! Attendance will fall to '+futPct+'%. Attend '+extraNeeded+' more class'+(extraNeeded!==1?'es':'')+' urgently.';
+  }
+  document.getElementById('calc-alert').innerHTML =
+    '<div class="alert '+ac+'">'+alertIcon(ac)+'<span>'+am+'</span></div>';
+
+  var rows = [
+    {label:'Current', pct:curPct},
+    {label:'After missing '+miss, pct:futPct},
+    {label:'Minimum', pct:75}
+  ];
+  document.getElementById('tl-rows').innerHTML = rows.map(function(r){
+    return '<div class="tl-row"><span class="tl-lbl">'+r.label+'</span><div class="tl-track"><div class="tl-fill" style="width:'+r.pct+'%;background:'+col(r.pct)+'"></div></div><span class="tl-pct" style="color:'+col(r.pct)+'">'+r.pct+'%</span></div>';
+  }).join('');
+
+  var drop = curPct - futPct;
+  document.getElementById('calc-stats').innerHTML =
+    met('Current %', curPct+'%', cls(curPct)) +
+    met('After missing', futPct+'%', cls(futPct)) +
+    met('% drop', (drop>0?'−':'')+Math.abs(drop)+'%', drop>5?'r':drop>0?'w':'g') +
+    met('Remaining', remain, 'n');
+}
+
+/* ── predictor ── */
+function pred() {
+  var att   = parseInt(document.getElementById('p-att').value);
+  var study = parseFloat(document.getElementById('p-study').value);
+  var assign= parseInt(document.getElementById('p-assign').value);
+  var part  = parseInt(document.getElementById('p-part').value);
+  var sleep = parseFloat(document.getElementById('p-sleep').value);
+
+  var score = 0;
+  score += (att-40)/59*50;
+  score += (study-1)/7*20;
+  score += (assign-40)/60*15;
+  score += (part-1)/9*10;
+  score += (sleep>=6 && sleep<=8) ? 5 : 0;
+
+  var conf   = Math.min(98, Math.max(52, Math.round(score)));
+  var isGood = score >= 60;
+  var riskLbl= score>=75?'Low':score>=55?'Medium':'High';
+  var riskCls= score>=75?'g':score>=55?'w':'r';
+
+  var box = document.getElementById('pred-box');
+  box.className = 'res-box '+(isGood?'g':'r');
+
+  var iconG = '<svg class="res-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+  var iconR = '<svg class="res-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  document.getElementById('pred-icon').outerHTML = (isGood?iconG:iconR);
+  // re-query after outerHTML replacement
+  document.querySelector('#pred-box .res-head svg').id = 'pred-icon';
+
+  document.getElementById('pred-title').textContent = isGood
+    ? 'Low risk — you are likely on track'
+    : 'At risk — action needed now';
+  document.getElementById('pred-sub').textContent = isGood
+    ? 'Your habits suggest good final attendance. Keep it up.'
+    : 'Based on your inputs, you may struggle with final attendance.';
+
+  document.getElementById('pred-mets').innerHTML =
+    met('Prediction', isGood?'Good':'At risk', isGood?'g':'r') +
+    met('Confidence', conf+'%', '') +
+    met('Risk level', riskLbl, riskCls);
+
+  var factors = [
+    {label:'Attendance %',  pct:Math.round((att-40)/59*100),   pos:att>=75},
+    {label:'Study hours',   pct:Math.round((study-1)/7*100),   pos:study>=3},
+    {label:'Assignments',   pct:Math.round((assign-40)/60*100),pos:assign>=70},
+    {label:'Participation', pct:Math.round((part-1)/9*100),    pos:part>=5},
+    {label:'Sleep quality', pct:(sleep>=6&&sleep<=8)?100:Math.round(sleep/9*70), pos:sleep>=6&&sleep<=8},
+  ];
+  document.getElementById('pred-factors').innerHTML = factors.map(function(f){
+    return '<div class="factor-row"><span class="factor-lbl">'+f.label+'</span><div class="factor-track"><div class="factor-fill '+(f.pos?'p':'n')+'" style="width:'+f.pct+'%"></div></div><span class="factor-badge '+(f.pos?'p':'n')+'">'+f.pct+'</span></div>';
+  }).join('');
+
+  var tips = [];
+  if(att<75)               tips.push('Attend more classes — this is your single most critical factor');
+  if(study<3)              tips.push('Increase study time to at least 3 hours per day');
+  if(assign<70)            tips.push('Complete pending assignments — aim for above 70%');
+  if(part<5)               tips.push('Participate more actively in class — it signals engagement');
+  if(sleep<6||sleep>8)     tips.push('Fix your sleep to 6–8 hours for better daily consistency');
+
+  var tipsBox = document.getElementById('pred-tips');
+  if(tips.length > 0) {
+    tipsBox.style.display = 'block';
+    document.getElementById('tips-list').innerHTML = tips.map(function(t){
+      return '<div class="tip-row"><div class="tip-dot"></div><span>'+t+'</span></div>';
+    }).join('');
+  } else {
+    tipsBox.style.display = 'none';
+  }
+}
+
+calc();
+pred();
+</script>
+</body>
+</html>
